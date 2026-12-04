@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خدمة العلم | ميدان التدريب العسكري</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        army: {
+                            dark: '#121510',
+                            card: '#1b2017',
+                            panel: '#23291e',
+                            border: '#3b4231',
+                            gold: '#e5b84b',
+                            goldHover: '#f5cb5c',
+                            goldDark: '#9e7823',
+                            olive: '#4a573e',
+                            danger: '#dc2626'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #121510;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(229, 184, 75, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(74, 87, 62, 0.12) 0%, transparent 50%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 2px, transparent 2px, transparent 8px);
+            color: #f3f4f6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .gold-border {
+            border: 1.5px solid rgba(229, 184, 75, 0.45);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(229, 184, 75, 0.15);
+        }
+
+        .gold-btn {
+            background: linear-gradient(180deg, #f0c75e 0%, #d4a02c 100%);
+            color: #141711;
+            font-weight: 800;
+            box-shadow: 0 4px 0 #8a6414, 0 8px 20px rgba(229, 184, 75, 0.25);
+            transition: all 0.12s ease;
+        }
+        .gold-btn:hover {
+            background: linear-gradient(180deg, #f7d374 0%, #e0ac34 100%);
+            transform: translateY(-1px);
+        }
+        .gold-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #8a6414;
+        }
+
+        .tactical-btn {
+            background: linear-gradient(180deg, #2b3324 0%, #1d2218 100%);
+            border: 1.5px solid #4a573e;
+            box-shadow: 0 4px 0 #0f120c;
+            transition: all 0.1s ease;
+        }
+        .tactical-btn:hover {
+            border-color: #e5b84b;
+            background: linear-gradient(180deg, #353f2c 0%, #242b1e 100%);
+        }
+        .tactical-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0f120c;
+        }
+
+        .memory-card {
+            perspective: 1000px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.38s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .memory-card.flipped .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-card-front, .memory-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .memory-card-front {
+            background: linear-gradient(145deg, #252c1f, #181c14);
+            border: 2px solid rgba(229, 184, 75, 0.35);
+        }
+        .memory-card-back {
+            background: linear-gradient(145deg, #343d2b, #20261b);
+            border: 2px solid #e5b84b;
+            transform: rotateY(180deg);
+        }
+        .memory-card.matched .memory-card-back {
+            background: linear-gradient(145deg, #1f3b26, #142618);
+            border-color: #4ade80;
+            box-shadow: 0 0 15px rgba(74, 222, 128, 0.25);
+        }
+
+        @keyframes shakeBoard {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-10px) rotate(-1deg); }
+            30% { transform: translateX(10px) rotate(1deg); }
+            45% { transform: translateX(-8px); }
+            60% { transform: translateX(8px); }
+            75% { transform: translateX(-4px); }
+        }
+        .shake-anim {
+            animation: shakeBoard 0.45s ease-in-out;
+        }
+
+        .soldier-sprite {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-army-gold selection:text-army-dark">
+
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+    <header class="sticky top-0 z-40 bg-army-dark/90 backdrop-blur-md border-b border-army-border/80">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-army-gold to-army-goldDark flex items-center justify-center shadow-lg">
+                    <svg class="w-6 h-6 text-army-dark" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2L14.8 8.5L22 9.2L16.5 13.9L18.2 21L12 17.3L5.8 21L7.5 13.9L2 9.2L9.2 8.5L12 2Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-black text-army-gold tracking-wide leading-tight">خدمة العلم</h1>
+                    <p class="text-[11px] sm:text-xs text-gray-400 font-semibold">ميدان التدريب والانضباط العسكري</p>
+                </div>
+            </div>
+
+            <button id="audio-toggle-btn" onclick="toggleAudio()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-army-panel border border-army-border hover:border-army-gold text-xs sm:text-sm font-bold text-gray-200 transition cursor-pointer">
+                <span id="audio-icon">🔇</span>
+                <span id="audio-label" class="hidden sm:inline">تشغيل المارش العسكري</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- 1. شاشة التجنيد -->
+        <section id="onboarding-screen" class="max-w-lg mx-auto my-4 sm:my-10">
+            <div class="bg-army-card gold-border rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="flex justify-center mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-army-gold/15 border border-army-gold/40 text-army-gold text-xs font-extrabold">
+                        <span>🎖️</span> بوابة الالتحاق بالمعسكر
+                    </span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-black text-center text-white mb-2">أهلاً بك في ميدان التجنيد</h2>
+                <p class="text-center text-gray-400 text-sm mb-6">أدخل بياناتك العسكرية لفتح ملف خدمتك ودخول التدريب</p>
+
+                <form id="enlistment-form" onsubmit="handleEnlistment(event)" class="space-y-4">
+                    <div>
+                        <label for="recruit-name" class="block text-sm font-bold text-army-gold mb-1.5">
+                            1. الاسم الثنائي للمجند <span class="text-red-400">*</span>
+                        </label>
+                        <input type="text" id="recruit-name" required minlength="2" placeholder="مثال: أحمد الزعبي"
+                            class="w-full px-4 py-3.5 rounded-xl bg-army-dark border border-army-border focus:border-army-gold focus:outline-none text-white placeholder-gray-500 font-bold text-base transition">
+                    </div>
+
+                    <div>
+                        <label for="enlistment-id" class="block text-sm font-bold text-army-gold mb-1.5">
+                            2. البريد الإلكتروني <span class="text-red-400">*</span>
+                        </label>
+                        <input type="text" id="enlistment-id" required placeholder="مثال: xxxx@gmail.com"
+                            class="w-full px-4 py-3.5 rounded-xl bg-army-dark border border-army-border focus:border-army-gold focus:outline-none text-white placeholder-gray-500 font-bold text-base tracking-wider transition">
+                    </div>
+
+                    <div>
+                        <label for="serial-number" class="block text-sm font-bold text-army-gold mb-1.5">
+                            3. كلمة السر <span class="text-red-400">*</span>
+                        </label>
+                        <input type="text" id="serial-number" required placeholder=" *******"
+                            class="w-full px-4 py-3.5 rounded-xl bg-army-dark border border-army-border focus:border-army-gold focus:outline-none text-white placeholder-gray-500 font-bold text-base tracking-wider transition">
+                    </div>
+
+                    <div class="pt-3">
+                        <button type="submit" id="enlist-submit-btn" class="w-full py-4 px-6 rounded-xl gold-btn text-lg flex items-center justify-center gap-3 cursor-pointer">
+                            <span>🫡</span>
+                            <span>إلى اليمين در!</span>
+                        </button>
+                    </div>
+                </form>
+
+                <p class="text-[11px] text-center text-gray-500 mt-5">
+                    - يتم حفظ ملفك العسكري محلياً ومحاولة إرسال إشعار الدخول تلقائياً إلى البريد المحدد.
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. الواجهة الرئيسية للمعسكر -->
+        <section id="dashboard-screen" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- دفتر خدمتك (على اليمين) -->
+                <aside class="lg:col-span-4 bg-army-card gold-border rounded-2xl p-5 sm:p-6 relative overflow-hidden space-y-4">
+                    <div class="flex items-center justify-between border-b border-army-border pb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-2xl">🪪</span>
+                            <div>
+                                <h3 class="text-base font-black text-army-gold">دفتر خدمتك</h3>
+                                <span class="text-xs text-gray-400">ملف المجند المعتمد</span>
+                            </div>
+                        </div>
+                        <span id="profile-rank-badge" class="px-3 py-1 rounded-lg bg-army-gold/20 border border-army-gold/50 text-army-gold text-xs font-extrabold">
+                            مجند مستجد
+                        </span>
+                    </div>
+
+                    <div class="bg-army-dark/90 border border-army-border rounded-xl p-4 flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-xl bg-army-panel border border-army-gold/40 flex items-center justify-center text-3xl shrink-0">
+                            🪖
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p id="profile-name" class="text-lg font-black text-white truncate">اسم المجند</p>
+                            <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-xs text-gray-400">
+                                <span>تجنيد: <strong id="profile-enlistment" class="text-army-gold font-mono">---</strong></span>
+                                <span>تسلسلي: <strong id="profile-serial" class="text-gray-200 font-mono">---</strong></span>
+                            </div>
+                            <p id="profile-joined-at" class="text-[11px] text-emerald-400 mt-1 font-semibold"></p>
+                        </div>
+                    </div>
+
+                    <!-- صندوق فحص وتأكيد الإيميل -->
+                    <div class="bg-army-dark/90 border border-army-gold/40 rounded-xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between text-xs gap-2">
+                            <span class="text-gray-400 font-bold shrink-0">فحص الإيميل:</span>
+                            <span id="email-verify-status" class="font-extrabold text-amber-300 text-left">جاري الإرسال...</span>
+                        </div>
+                        <p id="email-verify-detail" class="text-[11px] text-gray-400 leading-relaxed"></p>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="retrySendEmail()" class="py-2 px-2.5 rounded-lg bg-army-gold/20 hover:bg-army-gold/30 border border-army-gold/50 text-army-gold text-xs font-bold transition cursor-pointer">
+                                🔄 إعادة فحص الإرسال
+                            </button>
+                            <button onclick="openGmailComposer()" class="py-2 px-2.5 rounded-lg bg-army-panel hover:bg-army-olive/40 border border-army-border text-gray-200 text-xs font-bold transition cursor-pointer">
+                                ✉️ إرسال عبر Gmail
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- عداد النقاط -->
+                    <div class="bg-gradient-to-l from-army-panel to-army-dark border border-army-gold/40 rounded-xl p-4 text-center">
+                        <span class="text-xs font-bold text-gray-400 block mb-1">مجموع نقاط الانضباط والكفاءة</span>
+                        <div class="flex items-center justify-center gap-2">
+                            <span class="text-2xl">⭐</span>
+                            <span id="profile-score" class="text-3xl sm:text-4xl font-black text-army-gold tracking-wider">0</span>
+                            <span class="text-xs font-bold text-army-gold/80 self-end mb-1">نقطة</span>
+                        </div>
+                        <div class="mt-3">
+                            <div class="flex justify-between text-[11px] text-gray-400 mb-1">
+                                <span id="rank-current-label">الرتبة الحالية</span>
+                                <span id="rank-next-label">الرتبة القادمة: 150 نقطة</span>
+                            </div>
+                            <div class="w-full h-2 bg-army-dark rounded-full overflow-hidden border border-army-border">
+                                <div id="rank-progress-bar" class="h-full bg-army-gold transition-all duration-500" style="width: 10%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- إحصائيات سريعة -->
+                    <div class="grid grid-cols-2 gap-2.5 text-center">
+                        <div class="bg-army-dark/70 border border-army-border rounded-xl p-2.5">
+                            <span class="text-[11px] text-gray-400 block">أفضل انضباط</span>
+                            <strong id="stat-best-drill" class="text-base font-black text-white">0</strong>
+                        </div>
+                        <div class="bg-army-dark/70 border border-army-border rounded-xl p-2.5">
+                            <span class="text-[11px] text-gray-400 block">أعلى مستوى ذاكرة</span>
+                            <strong id="stat-best-memory" class="text-base font-black text-white">المستوى 1</strong>
+                        </div>
+                    </div>
+
+                    <!-- سجل أوقات الدخول -->
+                    <div class="bg-army-dark/80 border border-army-border rounded-xl p-3.5">
+                        <h4 class="text-xs font-black text-army-gold mb-2">🕒 سجل أوقات الدخول</h4>
+                        <div id="entry-logs-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs text-gray-300"></div>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button onclick="shareChallenge()" class="w-full py-2.5 px-4 rounded-xl bg-army-olive/40 hover:bg-army-olive/60 border border-army-gold/40 text-army-gold text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+                            <span>📲</span>
+                            <span>انسخ رابط المعسكر لتحدي أصحابك</span>
+                        </button>
+                        <button onclick="confirmLogout()" class="w-full py-2 px-4 rounded-xl bg-transparent hover:bg-red-950/40 border border-army-border hover:border-red-500/50 text-gray-400 hover:text-red-300 text-xs font-bold transition cursor-pointer">
+                            تسجيل خروج / دخول مجند آخر
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- ميدان التدريب (على اليسار) -->
+                <div class="lg:col-span-8 space-y-6">
+
+                    <div id="hub-banner" class="bg-army-card gold-border rounded-2xl p-6 text-center relative overflow-hidden">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-950/80 border border-green-500/40 text-green-400 text-xs font-extrabold mb-3">
+                            <span class="w-2 h-2 rounded-full bg-green-400 animate-ping"></span>
+                            <span>التحدي الحالي نشط</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">انقبلت يا بطل في ميدان التدريب! 🎖️</h2>
+                        <p class="text-gray-300 text-sm sm:text-base max-w-xl mx-auto">
+                            أثبت جاهزيتك العسكرية، نفّذ أوامر القائد بأقصى سرعة، وقوّي ذاكرتك لترتقي في الرتب وتتصدر الكتيبة!
+                        </p>
+                    </div>
+
+                    <div id="games-hub" class="bg-army-card gold-border rounded-2xl p-5 sm:p-6">
+                        <div class="flex items-center justify-between mb-5">
+                            <div>
+                                <h3 class="text-xl sm:text-2xl font-black text-army-gold flex items-center gap-2">
+                                    <span>⚔️</span> ميدان التدريب
+                                </h3>
+                                <p class="text-xs sm:text-sm text-gray-400 mt-0.5">اختر التمرين العسكري لبدء جمع النقاط</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div onclick="startDrillGame()" class="group relative bg-gradient-to-l from-army-panel to-army-dark hover:from-[#2c3525] hover:to-army-panel border-2 border-army-gold/50 hover:border-army-gold rounded-2xl p-5 cursor-pointer transition-all duration-200 shadow-lg">
+                                <div class="flex items-center justify-between gap-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-army-gold/15 border border-army-gold/50 flex items-center justify-center text-3xl sm:text-4xl group-hover:scale-105 transition-transform">
+                                            🫡
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <h4 class="text-lg sm:text-xl font-black text-white group-hover:text-army-gold transition">تدريب الانضباط (السرعة والأوامر)</h4>
+                                                <span class="px-2.5 py-0.5 rounded-md bg-red-600/20 border border-red-500/40 text-red-400 text-[11px] font-extrabold">سرعة رد الفعل</span>
+                                            </div>
+                                            <p class="text-xs sm:text-sm text-gray-300 mt-1">نفّذ أوامر القائد (إلى اليمين در، إلى الشمال در...) قبل انتهاء الخط الأحمر، وانتبه لفخ التوقف!</p>
+                                            <div class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-army-gold">
+                                                <span>🏆 أفضل نتيجة:</span>
+                                                <span id="hub-best-drill">0</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-full bg-army-gold text-army-dark flex items-center justify-center font-black text-lg shrink-0 group-hover:-translate-x-1 transition-transform">
+                                        ◀
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div onclick="startMemoryGame()" class="group relative bg-gradient-to-l from-army-panel to-army-dark hover:from-[#2c3525] hover:to-army-panel border-2 border-army-gold/50 hover:border-army-gold rounded-2xl p-5 cursor-pointer transition-all duration-200 shadow-lg">
+                                <span class="absolute -top-2.5 left-4 px-3 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-black shadow-md">
+                                    جديد 🔥
+                                </span>
+                                <div class="flex items-center justify-between gap-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-army-gold/15 border border-army-gold/50 flex items-center justify-center text-3xl sm:text-4xl group-hover:scale-105 transition-transform">
+                                            🧠
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <h4 class="text-lg sm:text-xl font-black text-white group-hover:text-army-gold transition">ذاكرة القادة (البطاقات المتشابهة)</h4>
+                                                <span class="px-2.5 py-0.5 rounded-md bg-army-gold/20 border border-army-gold/40 text-army-gold text-[11px] font-extrabold">مستويات متصاعدة</span>
+                                            </div>
+                                            <p class="text-xs sm:text-sm text-gray-300 mt-1">احفظ مواقع البطاقات خلال ثانية واحدة! تبدأ بـ 4 ثم 6 ثم 8... و3 أخطاء تُعيد خربطة البطاقات!</p>
+                                            <div class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-army-gold">
+                                                <span>🎖️ أعلى مرحلة وصلتها:</span>
+                                                <span id="hub-best-memory">المستوى 1</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="w-10 h-10 rounded-full bg-army-gold text-army-dark flex items-center justify-center font-black text-lg shrink-0 group-hover:-translate-x-1 transition-transform">
+                                        ◀
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. ساحة اللعبة الأولى: تدريب الانضباط -->
+                    <div id="drill-game-area" class="hidden bg-army-card gold-border rounded-2xl p-5 sm:p-6">
+                        <div class="flex items-center justify-between border-b border-army-border pb-3 mb-4">
+                            <button onclick="exitToHub()" class="px-3 py-1.5 rounded-xl bg-army-dark border border-army-border hover:border-army-gold text-xs font-bold text-gray-300 flex items-center gap-1.5 cursor-pointer">
+                                <span>🔙</span> عودة للميدان
+                            </button>
+                            <div class="flex items-center gap-4">
+                                <span class="text-xs sm:text-sm font-bold text-gray-400">المرحلة: <strong id="drill-level" class="text-white text-base">1</strong></span>
+                                <span class="text-xs sm:text-sm font-bold text-gray-400">نقاط الجولة: <strong id="drill-score" class="text-army-gold text-base">0</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-red-400">⏱️ مؤقت التنفيذ</span>
+                                <span id="drill-speed-badge" class="text-gray-400">السرعة: عادية</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-army-dark rounded-full overflow-hidden border border-red-900/60 p-0.5">
+                                <div id="drill-red-bar" class="h-full bg-gradient-to-l from-red-500 to-red-700 rounded-full" style="width: 100%;"></div>
+                            </div>
+                        </div>
+
+                        <div id="drill-command-box" class="bg-army-dark border-2 border-army-gold rounded-2xl p-4 text-center mb-4 shadow-inner">
+                            <span class="text-[11px] font-bold text-army-gold/80 block mb-1">📢 أمر القائد المباشر</span>
+                            <h3 id="drill-command-text" class="text-2xl sm:text-4xl font-black text-white">استعد...</h3>
+                            <p id="drill-command-hint" class="text-xs text-gray-400 mt-1">نفّذ الأمر الصحيح قبل نفاد الخط الأحمر</p>
+                        </div>
+
+                        <div class="relative bg-gradient-to-b from-[#1e2619] to-[#131710] border border-army-border rounded-2xl py-5 mb-5 flex flex-col items-center justify-center overflow-hidden">
+                            <div class="absolute bottom-3 w-40 h-5 bg-black/40 rounded-full blur-sm"></div>
+
+                            <div id="soldier-character" class="soldier-sprite relative z-10 w-32 h-36 flex items-center justify-center">
+                                <svg viewBox="0 0 140 160" class="w-full h-full drop-shadow-xl">
+                                    <rect x="44" y="72" width="52" height="54" rx="12" fill="#4a573e" stroke="#252c1f" stroke-width="3"/>
+                                    <rect x="44" y="106" width="52" height="8" fill="#1a1d16"/>
+                                    <rect x="64" y="104" width="12" height="12" rx="2" fill="#e5b84b"/>
+                                    <circle cx="70" cy="84" r="2.5" fill="#e5b84b"/>
+                                    <circle cx="70" cy="95" r="2.5" fill="#e5b84b"/>
+                                    <rect x="48" y="124" width="18" height="24" rx="5" fill="#37422e"/>
+                                    <rect x="74" y="124" width="18" height="24" rx="5" fill="#37422e"/>
+                                    <rect x="45" y="144" width="22" height="10" rx="4" fill="#141711"/>
+                                    <rect x="73" y="144" width="22" height="10" rx="4" fill="#141711"/>
+                                    <rect id="soldier-arm-left" x="28" y="75" width="14" height="40" rx="7" fill="#4a573e" stroke="#252c1f" stroke-width="2.5"/>
+                                    <rect id="soldier-arm-right" x="98" y="75" width="14" height="40" rx="7" fill="#4a573e" stroke="#252c1f" stroke-width="2.5"/>
+                                    <circle cx="70" cy="46" r="23" fill="#f1c29b" stroke="#252c1f" stroke-width="2.5"/>
+                                    <g id="soldier-face">
+                                        <path d="M57 40 Q62 37 66 40" stroke="#2b1e16" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                        <path d="M74 40 Q78 37 83 40" stroke="#2b1e16" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                        <circle cx="62" cy="45" r="2.8" fill="#1a1d16"/>
+                                        <circle cx="78" cy="45" r="2.8" fill="#1a1d16"/>
+                                        <path d="M64 56 Q70 60 76 56" stroke="#8c4a32" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                    </g>
+                                    <path d="M44 40 C44 18, 96 18, 96 40 Z" fill="#3b4731" stroke="#1e2419" stroke-width="3"/>
+                                    <rect x="42" y="37" width="56" height="6" rx="3" fill="#2c3624"/>
+                                    <polygon points="70,22 72,27 77,27 73,30 74,35 70,32 66,35 67,30 63,27 68,27" fill="#e5b84b"/>
+                                </svg>
+                            </div>
+                            <span id="soldier-pose-label" class="mt-2 px-3 py-0.5 rounded-full bg-army-panel border border-army-border text-xs font-bold text-army-gold">
+                                وضعية الاستعداد
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <button onclick="handleDrillInput('right')" class="tactical-btn py-4 px-3 rounded-xl text-white font-black text-sm sm:text-base flex flex-col items-center justify-center gap-1 cursor-pointer">
+                                <span class="text-xl">➡️</span>
+                                <span>إلى اليمين در</span>
+                            </button>
+                            <button onclick="handleDrillInput('left')" class="tactical-btn py-4 px-3 rounded-xl text-white font-black text-sm sm:text-base flex flex-col items-center justify-center gap-1 cursor-pointer">
+                                <span class="text-xl">⬅️</span>
+                                <span>إلى اليسار در</span>
+                            </button>
+                            <button onclick="handleDrillInput('north')" class="tactical-btn py-4 px-3 rounded-xl text-white font-black text-sm sm:text-base flex flex-col items-center justify-center gap-1 cursor-pointer">
+                                <span class="text-xl">⬆️</span>
+                                <span>إلى الشمال در</span>
+                            </button>
+                            <button onclick="handleDrillInput('stop')" class="tactical-btn py-4 px-3 rounded-xl text-amber-300 font-black text-sm sm:text-base flex flex-col items-center justify-center gap-1 cursor-pointer">
+                                <span class="text-xl">🛑</span>
+                                <span>توقف / اثبت</span>
+                            </button>
+                        </div>
+
+                        <div id="drill-gameover-modal" class="hidden mt-5 bg-army-dark border-2 border-red-500/60 rounded-2xl p-5 text-center">
+                            <span class="text-3xl block mb-1">💥</span>
+                            <h4 id="drill-gameover-reason" class="text-xl font-black text-red-400 mb-1">انتهى الوقت أو خالفت الأمر!</h4>
+                            <p class="text-sm text-gray-300 mb-4">جمعت <strong id="drill-final-score" class="text-army-gold">0</strong> نقطة في هذه الجولة وتمت إضافتها لدفتر خدمتك.</p>
+                            <div class="flex justify-center gap-3">
+                                <button onclick="startDrillGame()" class="px-5 py-2.5 rounded-xl gold-btn text-sm cursor-pointer">🔄 إعادة التدريب</button>
+                                <button onclick="exitToHub()" class="px-5 py-2.5 rounded-xl tactical-btn text-sm font-bold text-gray-200 cursor-pointer">الميدان الرئيسي</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. ساحة اللعبة الثانية: ذاكرة القادة -->
+                    <div id="memory-game-area" class="hidden bg-army-card gold-border rounded-2xl p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-army-border pb-3 mb-4">
+                            <button onclick="exitToHub()" class="px-3 py-1.5 rounded-xl bg-army-dark border border-army-border hover:border-army-gold text-xs font-bold text-gray-300 flex items-center gap-1.5 cursor-pointer">
+                                <span>🔙</span> عودة للميدان
+                            </button>
+                            <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-bold">
+                                <span class="text-gray-400">المرحلة: <strong id="memory-stage" class="text-army-gold text-base">1</strong> <span id="memory-card-count" class="text-xs text-gray-400">(4 بطاقات)</span></span>
+                                <span class="text-red-400">أخطاء: <strong id="memory-mistakes" class="text-base">0</strong>/3</span>
+                                <span class="text-amber-300">⏳ <strong id="memory-timer" class="text-base font-mono">00:00</strong></span>
+                            </div>
+                        </div>
+
+                        <div id="memory-status-banner" class="bg-army-dark border border-army-gold/40 rounded-xl p-3 text-center mb-4">
+                            <p id="memory-status-text" class="text-sm sm:text-base font-extrabold text-army-gold">
+                                👀 ركّز! سيتم كشف البطاقات لثانية واحدة ثم إخفاؤها...
+                            </p>
+                        </div>
+
+                        <div id="memory-board" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4"></div>
+
+                        <div id="memory-end-box" class="hidden bg-army-dark border-2 border-army-gold rounded-2xl p-5 text-center">
+                            <span id="memory-end-icon" class="text-3xl block mb-1">🎖️</span>
+                            <h4 id="memory-end-title" class="text-xl font-black text-white mb-1">أحسنت يا بطل!</h4>
+                            <p id="memory-end-desc" class="text-sm text-gray-300 mb-4"></p>
+                            <div class="flex justify-center gap-3 flex-wrap">
+                                <button id="memory-next-btn" onclick="nextMemoryStage()" class="px-5 py-2.5 rounded-xl gold-btn text-sm cursor-pointer">
+                                    المرحلة التالية ◀
+                                </button>
+                                <button onclick="startMemoryGame()" class="px-5 py-2.5 rounded-xl tactical-btn text-sm font-bold text-gray-200 cursor-pointer">
+                                    🔄 إعادة من المستوى 1
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'khedmat_al_alam_cadet_v5';
+        const LOGS_KEY = 'khedmat_al_alam_logs_v5';
+        const COMMANDER_EMAIL = 'salaamalzoubi123@gmail.com';
+
+        const RANKS = [
+            { name: 'مجند مستجد', min: 0, next: 150 },
+            { name: 'جندي أول', min: 150, next: 350 },
+            { name: 'عريف', min: 350, next: 650 },
+            { name: 'رقيب', min: 650, next: 1050 },
+            { name: 'ملازم', min: 1050, next: 1600 },
+            { name: 'قائد كتيبة', min: 1600, next: 3000 }
+        ];
+
+        let cadetData = null;
+        let entryLogs = [];
+
+        function loadLogs() {
+            try {
+                entryLogs = JSON.parse(localStorage.getItem(LOGS_KEY) || '[]');
+            } catch {
+                entryLogs = [];
+            }
+        }
+
+        function saveLog(entry) {
+            loadLogs();
+            entryLogs.unshift(entry);
+            entryLogs = entryLogs.slice(0, 20);
+            localStorage.setItem(LOGS_KEY, JSON.stringify(entryLogs));
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const list = document.getElementById('entry-logs-list');
+            if (!list) return;
+            if (!entryLogs.length) {
+                list.innerHTML = '<p class="text-gray-500">لا يوجد سجل دخول بعد.</p>';
+                return;
+            }
+            list.innerHTML = entryLogs.map(item => `
+                <div class="bg-army-panel/70 border border-army-border/70 rounded-lg p-2">
+                    <div class="font-bold text-white">${item.name} <span class="text-army-gold font-mono">(${item.enlistmentId})</span></div>
+                    <div class="text-[11px] text-gray-400">تسلسلي: ${item.serialNumber} • ${item.dayName} ${item.exactDate} — ${item.exactTime}</div>
+                </div>
+            `).join('');
+        }
+
+        function loadCadet() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    cadetData = JSON.parse(raw);
+                    return true;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+            return false;
+        }
+
+        function saveCadet() {
+            if (!cadetData) return;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cadetData));
+            renderProfile();
+        }
+
+        function getRankInfo(score) {
+            let current = RANKS[0];
+            for (let i = 0; i < RANKS.length; i++) {
+                if (score >= RANKS[i].min) {
+                    current = RANKS[i];
+                }
+            }
+            const span = Math.max(1, current.next - current.min);
+            const progress = Math.min(100, Math.max(5, Math.round(((score - current.min) / span) * 100)));
+            return { ...current, progress };
+        }
+
+        function addScore(points) {
+            if (!cadetData || points <= 0) return;
+            const prevRank = getRankInfo(cadetData.score).name;
+            cadetData.score += points;
+            saveCadet();
+            const newRank = getRankInfo(cadetData.score).name;
+            if (newRank !== prevRank) {
+                playRankUpSound();
+                showToast(`🎖️ ترقية عسكرية! أصبحت برتبة "${newRank}"`, 'success');
+            }
+        }
+
+        function renderProfile() {
+            if (!cadetData) return;
+            document.getElementById('profile-name').textContent = cadetData.name;
+            document.getElementById('profile-enlistment').textContent = cadetData.enlistmentId;
+            document.getElementById('profile-serial').textContent = cadetData.serialNumber;
+            document.getElementById('profile-joined-at').textContent = `دخول: ${cadetData.joinedAt || ''}`;
+            document.getElementById('profile-score').textContent = cadetData.score;
+
+            const rank = getRankInfo(cadetData.score);
+            document.getElementById('profile-rank-badge').textContent = rank.name;
+            document.getElementById('rank-current-label').textContent = rank.name;
+            document.getElementById('rank-next-label').textContent = `الرتبة القادمة: ${rank.next} نقطة`;
+            document.getElementById('rank-progress-bar').style.width = `${rank.progress}%`;
+
+            document.getElementById('stat-best-drill').textContent = cadetData.bestDrill || 0;
+            document.getElementById('stat-best-memory').textContent = `المستوى ${cadetData.bestMemory || 1}`;
+            document.getElementById('hub-best-drill').textContent = cadetData.bestDrill || 0;
+            document.getElementById('hub-best-memory').textContent = `المستوى ${cadetData.bestMemory || 1}`;
+        }
+
+        function buildReportText(data) {
+            return [
+                `تقرير دخول معسكر خدمة العلم:`,
+                `الاسم: ${data.name}`,
+                `رقم التجنيد: ${data.enlistmentId}`,
+                `الرقم التسلسلي: ${data.serialNumber}`,
+                `الوقت والتاريخ: ${data.joinedAt}`
+            ].join('\n');
+        }
+
+        function openGmailComposer() {
+            if (!cadetData) return;
+            const subject = encodeURIComponent(`تجنيد جديد: ${cadetData.name}`);
+            const body = encodeURIComponent(buildReportText(cadetData));
+            window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${COMMANDER_EMAIL}&su=${subject}&body=${body}`, '_blank');
+        }
+
+        function updateEmailVerifyUI(state, detail) {
+            const st = document.getElementById('email-verify-status');
+            const dt = document.getElementById('email-verify-detail');
+            if (!st || !dt) return;
+            if (state === 'sending') {
+                st.textContent = 'جاري الإرسال...';
+                st.className = 'font-extrabold text-amber-300';
+            } else if (state === 'ok') {
+                st.textContent = 'تم الإرسال بنجاح ✅';
+                st.className = 'font-extrabold text-emerald-400';
+            } else {
+                st.textContent = 'لم يتم التأكيد ⚠️';
+                st.className = 'font-extrabold text-red-400';
+            }
+            dt.textContent = detail;
+        }
+
+        function sendEnlistmentEmail(data) {
+            updateEmailVerifyUI('sending', `يتم الآن محاولة إرسال البيانات إلى ${COMMANDER_EMAIL}...`);
+
+            fetch(`https://formsubmit.co/ajax/${COMMANDER_EMAIL}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    _subject: `تجنيد جديد: ${data.name} (${data.joinedAt})`,
+                    _captcha: 'false',
+                    'اسم_المجند': data.name,
+                    'رقم_التجنيد': data.enlistmentId,
+                    'الرقم_التسلسلي': data.serialNumber,
+                    'وقت_وتاريخ_الدخول': data.joinedAt
+                })
+            })
+            .then(async res => {
+                const json = await res.json().catch(() => ({}));
+                if (res.ok && (json.success === true || json.success === 'true')) {
+                    updateEmailVerifyUI('ok', `تم إرسال الطلب إلى ${COMMANDER_EMAIL}. إذا كانت هذه أول مرة، فعّل الرسالة من بريدك (الوارد أو السبام).`);
+                } else {
+                    updateEmailVerifyUI('fail', `الخدمة لم تؤكد الإرسال التلقائي (${json.message || 'قد تتطلب تفعيل البريد أو اتصال شبكة'}). استخدم زر إرسال عبر Gmail.`);
+                }
+            })
+            .catch(() => {
+                updateEmailVerifyUI('fail', `تعذر الوصول لخدمة الإرسال التلقائي من هذا المتصفح أو الاستضافة. استخدم زر إرسال عبر Gmail.`);
+            });
+        }
+
+        function retrySendEmail() {
+            if (!cadetData) return;
+            sendEnlistmentEmail(cadetData);
+        }
+
+        function handleEnlistment(e) {
+            e.preventDefault();
+            const name = document.getElementById('recruit-name').value.trim();
+            const enlistmentId = document.getElementById('enlistment-id').value.trim();
+            const serialNumber = document.getElementById('serial-number').value.trim();
+
+            if (!name || !enlistmentId || !serialNumber) return;
+
+            const now = new Date();
+            const dayName = now.toLocaleDateString('ar-JO', { weekday: 'long' });
+            const exactDate = now.toLocaleDateString('ar-JO', { year: 'numeric', month: 'long', day: 'numeric' });
+            const exactTime = now.toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            const joinedAt = `${dayName} ${exactDate} — ${exactTime}`;
+
+            cadetData = {
+                name,
+                enlistmentId,
+                serialNumber,
+                score: 0,
+                bestDrill: 0,
+                bestMemory: 1,
+                joinedAt
+            };
+            saveCadet();
+            saveLog({ name, enlistmentId, serialNumber, dayName, exactDate, exactTime });
+            sendEnlistmentEmail(cadetData);
+
+            playWhistleSound();
+            showToast(`🫡 أهلاً بالمجند ${name}! تم تسجيل دخولك`, 'success');
+            showDashboard();
+        }
+
+        function showDashboard() {
+            document.getElementById('onboarding-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            loadLogs();
+            renderLogs();
+            renderProfile();
+            exitToHub();
+        }
+
+        function exitToHub() {
+            stopDrillLoop();
+            stopMemoryTimer();
+            document.getElementById('drill-game-area').classList.add('hidden');
+            document.getElementById('memory-game-area').classList.add('hidden');
+            document.getElementById('games-hub').classList.remove('hidden');
+            document.getElementById('hub-banner').classList.remove('hidden');
+        }
+
+        function confirmLogout() {
+            stopDrillLoop();
+            stopMemoryTimer();
+            localStorage.removeItem(STORAGE_KEY);
+            cadetData = null;
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById('onboarding-screen').classList.remove('hidden');
+            document.getElementById('enlistment-form').reset();
+            showToast('تم إغلاق الملف الحالي. يمكنك تسجيل مجند جديد.', 'info');
+        }
+
+        function shareChallenge() {
+            const url = window.location.href;
+            navigator.clipboard?.writeText(url).then(() => {
+                showToast('📲 تم نسخ رابط المعسكر! أرسله لأصحابك وتحدّهم', 'success');
+            }).catch(() => {
+                showToast('انسخ رابط الصفحة من شريط العنوان وأرسله لأصحابك', 'info');
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-400 text-emerald-200',
+                error: 'bg-red-950/95 border-red-500 text-red-200',
+                info: 'bg-army-panel/95 border-army-gold text-army-gold'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-3 rounded-xl border-2 font-bold text-xs sm:text-sm shadow-2xl transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(-10px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        let audioCtx = null;
+        let isAudioOn = false;
+        let marchInterval = null;
+        let beatStep = 0;
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleAudio() {
+            ensureAudioCtx();
+            isAudioOn = !isAudioOn;
+            const icon = document.getElementById('audio-icon');
+            const label = document.getElementById('audio-label');
+            if (isAudioOn) {
+                icon.textContent = '🔊';
+                label.textContent = 'إيقاف المارش';
+                startMarchLoop();
+                playWhistleSound();
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'تشغيل المارش العسكري';
+                stopMarchLoop();
+            }
+        }
+
+        function startMarchLoop() {
+            stopMarchLoop();
+            const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
+            marchInterval = setInterval(() => {
+                if (!isAudioOn || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(notes[beatStep % notes.length], now);
+                gain.gain.setValueAtTime(0.03, now);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.23);
+                beatStep++;
+            }, 300);
+        }
+
+        function stopMarchLoop() {
+            if (marchInterval) {
+                clearInterval(marchInterval);
+                marchInterval = null;
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', vol = 0.08) {
+            if (!isAudioOn) return;
+            ensureAudioCtx();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function playWhistleSound() {
+            if (!isAudioOn) return;
+            playTone(2400, 0.12, 'sine', 0.06);
+            setTimeout(() => playTone(2750, 0.18, 'sine', 0.06), 110);
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 0.09, 'triangle', 0.08);
+            setTimeout(() => playTone(659.25, 0.14, 'triangle', 0.08), 80);
+        }
+
+        function playErrorSound() {
+            playTone(170, 0.22, 'sawtooth', 0.08);
+            setTimeout(() => playTone(120, 0.25, 'sawtooth', 0.08), 120);
+        }
+
+        function playRankUpSound() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                setTimeout(() => playTone(f, 0.14, 'triangle', 0.09), idx * 95);
+            });
+        }
+
+        const DRILL_COMMANDS = [
+            { id: 'right', text: 'إلى اليمين در!', pose: 'دوران نحو اليمين ➡️', rotate: 28, tx: 22, hint: 'اضغط "إلى اليمين در"' },
+            { id: 'left', text: 'إلى اليسار در!', pose: 'دوران نحو اليسار ⬅️', rotate: -28, tx: -22, hint: 'اضغط "إلى اليسار در"' },
+            { id: 'north', text: 'إلى الشمال در!', pose: 'توجّه شمالاً للأمام ⬆️', rotate: 0, tx: 0, ty: -14, hint: 'اضغط "إلى الشمال در"' },
+            { id: 'stop', text: 'توقف! لا تكبس إشي!', pose: 'ثبات وانضباط تام 🛑', rotate: 0, tx: 0, hint: 'فخ! اضغط "توقف / اثبت" أو انتظر بحذر' }
+        ];
+
+        let drillActive = false;
+        let drillLevel = 1;
+        let drillScore = 0;
+        let currentCommand = null;
+        let barRAF = null;
+        let commandStartTime = 0;
+        let commandDuration = 2800;
+
+        function startDrillGame() {
+            document.getElementById('games-hub').classList.add('hidden');
+            document.getElementById('hub-banner').classList.add('hidden');
+            document.getElementById('memory-game-area').classList.add('hidden');
+            document.getElementById('drill-game-area').classList.remove('hidden');
+            document.getElementById('drill-gameover-modal').classList.add('hidden');
+
+            drillActive = true;
+            drillLevel = 1;
+            drillScore = 0;
+            updateDrillHUD();
+            setSoldierPose('وضعية الاستعداد', 0, 0, 0);
+            nextDrillCommand();
+        }
+
+        function stopDrillLoop() {
+            drillActive = false;
+            if (barRAF) {
+                cancelAnimationFrame(barRAF);
+                barRAF = null;
+            }
+        }
+
+        function updateDrillHUD() {
+            document.getElementById('drill-level').textContent = drillLevel;
+            document.getElementById('drill-score').textContent = drillScore;
+            const speedLabel = drillLevel < 4 ? 'عادية' : drillLevel < 8 ? 'سريعة ⚡' : 'صاروخية 🔥';
+            document.getElementById('drill-speed-badge').textContent = `السرعة: ${speedLabel}`;
+        }
+
+        function setSoldierPose(label, rotate = 0, tx = 0, ty = 0) {
+            const charEl = document.getElementById('soldier-character');
+            charEl.style.transform = `translate(${tx}px, ${ty}px) rotate(${rotate}deg)`;
+            document.getElementById('soldier-pose-label').textContent = label;
+        }
+
+        function nextDrillCommand() {
+            if (!drillActive) return;
+            currentCommand = DRILL_COMMANDS[Math.floor(Math.random() * DRILL_COMMANDS.length)];
+            document.getElementById('drill-command-text').textContent = currentCommand.text;
+            document.getElementById('drill-command-hint').textContent = currentCommand.hint;
+
+            commandDuration = Math.max(950, 2900 - (drillLevel - 1) * 180);
+            commandStartTime = performance.now();
+
+            const bar = document.getElementById('drill-red-bar');
+            bar.style.width = '100%';
+
+            function tick(now) {
+                if (!drillActive) return;
+                const elapsed = now - commandStartTime;
+                const pct = Math.max(0, 100 - (elapsed / commandDuration) * 100);
+                bar.style.width = `${pct}%`;
+
+                if (pct <= 0) {
+                    finishDrillGame('انتهى الخط الأحمر قبل تنفيذ الأمر!');
+                    return;
+                }
+                barRAF = requestAnimationFrame(tick);
+            }
+            barRAF = requestAnimationFrame(tick);
+        }
+
+        function handleDrillInput(choice) {
+            if (!drillActive || !currentCommand) return;
+
+            if (choice === currentCommand.id) {
+                cancelAnimationFrame(barRAF);
+                playSuccessSound();
+                setSoldierPose(currentCommand.pose, currentCommand.rotate, currentCommand.tx, currentCommand.ty || 0);
+
+                const gained = 10 + Math.min(20, drillLevel * 2);
+                drillScore += gained;
+                drillLevel++;
+                updateDrillHUD();
+
+                setTimeout(() => {
+                    if (drillActive) {
+                        setSoldierPose('العودة للانتباه', 0, 0, 0);
+                        nextDrillCommand();
+                    }
+                }, 260);
+            } else {
+                finishDrillGame(`أخطأت! الأمر كان "${currentCommand.text}"`);
+            }
+        }
+
+        function finishDrillGame(reason) {
+            stopDrillLoop();
+            playErrorSound();
+            setSoldierPose('مخالفة انضباط ❌', 0, 0, 6);
+
+            if (cadetData) {
+                if (drillScore > (cadetData.bestDrill || 0)) {
+                    cadetData.bestDrill = drillScore;
+                }
+                addScore(drillScore);
+            }
+
+            document.getElementById('drill-gameover-reason').textContent = reason;
+            document.getElementById('drill-final-score').textContent = drillScore;
+            document.getElementById('drill-gameover-modal').classList.remove('hidden');
+        }
+
+        const MEMORY_SYMBOLS = [
+            { icon: '🎖️', name: 'وسام' },
+            { icon: '🪖', name: 'خوذة' },
+            { icon: '⚔️', name: 'سيوف' },
+            { icon: '🛡️', name: 'درع' },
+            { icon: '🎯', name: 'هدف' },
+            { icon: '📡', name: 'إشارة' },
+            { icon: '🧭', name: 'بوصلة' },
+            { icon: '🚁', name: 'طائرة' },
+            { icon: '🦅', name: 'صقر' },
+            { icon: '⭐', name: 'نجمة' }
+        ];
+
+        let memoryStage = 1;
+        let memoryMistakes = 0;
+        let memoryCards = [];
+        let flippedIndices = [];
+        let matchedCount = 0;
+        let memoryLocked = true;
+        let memorySeconds = 0;
+        let memoryTimerInterval = null;
+
+        function getCardCountForStage(stage) {
+            return Math.min(16, 4 + (stage - 1) * 2);
+        }
+
+        function startMemoryGame() {
+            document.getElementById('games-hub').classList.add('hidden');
+            document.getElementById('hub-banner').classList.add('hidden');
+            document.getElementById('drill-game-area').classList.add('hidden');
+            document.getElementById('memory-game-area').classList.remove('hidden');
+
+            memoryStage = 1;
+            memorySeconds = 0;
+            startMemoryTimer();
+            setupMemoryStage(memoryStage);
+        }
+
+        function nextMemoryStage() {
+            memoryStage++;
+            if (cadetData && memoryStage > (cadetData.bestMemory || 1)) {
+                cadetData.bestMemory = memoryStage;
+                saveCadet();
+            }
+            setupMemoryStage(memoryStage);
+        }
+
+        function startMemoryTimer() {
+            stopMemoryTimer();
+            updateTimerText();
+            memoryTimerInterval = setInterval(() => {
+                memorySeconds++;
+                updateTimerText();
+            }, 1000);
+        }
+
+        function stopMemoryTimer() {
+            if (memoryTimerInterval) {
+                clearInterval(memoryTimerInterval);
+                memoryTimerInterval = null;
+            }
+        }
+
+        function updateTimerText() {
+            const mins = String(Math.floor(memorySeconds / 60)).padStart(2, '0');
+            const secs = String(memorySeconds % 60).padStart(2, '0');
+            document.getElementById('memory-timer').textContent = `${mins}:${secs}`;
+        }
+
+        function setupMemoryStage(stage) {
+            const totalCards = getCardCountForStage(stage);
+            const pairCount = totalCards / 2;
+
+            memoryMistakes = 0;
+            matchedCount = 0;
+            flippedIndices = [];
+            memoryLocked = true;
+
+            document.getElementById('memory-stage').textContent = stage;
+            document.getElementById('memory-card-count').textContent = `(${totalCards} بطاقات)`;
+            document.getElementById('memory-mistakes').textContent = '0';
+            document.getElementById('memory-end-box').classList.add('hidden');
+
+            const chosen = shuffleArray([...MEMORY_SYMBOLS]).slice(0, pairCount);
+            const deck = shuffleArray([...chosen, ...chosen]).map((item, idx) => ({
+                uid: `${stage}-${idx}-${Math.random()}`,
+                icon: item.icon,
+                name: item.name,
+                flipped: true,
+                matched: false
+            }));
+
+            memoryCards = deck;
+            renderMemoryBoard();
+            setMemoryStatus('👀 احفظ مواقع البطاقات خلال ثانية واحدة!', 'text-army-gold');
+
+            setTimeout(() => {
+                memoryCards.forEach(c => { c.flipped = false; });
+                renderMemoryBoard();
+                memoryLocked = false;
+                setMemoryStatus('🧠 اختبر ذاكرتك! اختر البطاقات المتشابهة', 'text-white');
+            }, 1000);
+        }
+
+        function setMemoryStatus(text, colorClass = 'text-army-gold') {
+            const el = document.getElementById('memory-status-text');
+            el.className = `text-sm sm:text-base font-extrabold ${colorClass}`;
+            el.textContent = text;
+        }
+
+        function renderMemoryBoard() {
+            const board = document.getElementById('memory-board');
+            board.innerHTML = '';
+
+            memoryCards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = `memory-card h-24 sm:h-28 ${card.flipped || card.matched ? 'flipped' : ''} ${card.matched ? 'matched' : ''}`;
+                cardEl.onclick = () => onMemoryCardClick(index);
+
+                cardEl.innerHTML = `
+                    <div class="memory-card-inner">
+                        <div class="memory-card-front">
+                            <span class="text-2xl text-army-gold/80">★</span>
+                            <span class="text-[10px] font-bold text-gray-400 mt-0.5">بطاقة</span>
+                        </div>
+                        <div class="memory-card-back">
+                            <span class="text-3xl sm:text-4xl">${card.icon}</span>
+                            <span class="text-[11px] font-bold text-army-gold mt-1">${card.name}</span>
+                        </div>
+                    </div>
+                `;
+                board.appendChild(cardEl);
+            });
+        }
+
+        function onMemoryCardClick(index) {
+            if (memoryLocked) return;
+            const card = memoryCards[index];
+            if (!card || card.flipped || card.matched) return;
+
+            card.flipped = true;
+            flippedIndices.push(index);
+            renderMemoryBoard();
+            playTone(600, 0.06, 'sine', 0.05);
+
+            if (flippedIndices.length === 2) {
+                memoryLocked = true;
+                const [i1, i2] = flippedIndices;
+                const c1 = memoryCards[i1];
+                const c2 = memoryCards[i2];
+
+                if (c1.icon === c2.icon) {
+                    setTimeout(() => {
+                        c1.matched = true;
+                        c2.matched = true;
+                        matchedCount += 2;
+                        flippedIndices = [];
+                        memoryLocked = false;
+                        playSuccessSound();
+                        renderMemoryBoard();
+
+                        if (matchedCount === memoryCards.length) {
+                            onMemoryStageCleared();
+                        }
+                    }, 220);
+                } else {
+                    memoryMistakes++;
+                    document.getElementById('memory-mistakes').textContent = memoryMistakes;
+                    playErrorSound();
+
+                    setTimeout(() => {
+                        c1.flipped = false;
+                        c2.flipped = false;
+                        flippedIndices = [];
+
+                        if (memoryMistakes >= 3) {
+                            memoryMistakes = 0;
+                            document.getElementById('memory-mistakes').textContent = '0';
+                            shuffleUnmatchedCards();
+                            const board = document.getElementById('memory-board');
+                            board.classList.remove('shake-anim');
+                            void board.offsetWidth;
+                            board.classList.add('shake-anim');
+                            setMemoryStatus('🔀 3 أخطاء! تم خربطة ترتيب البطاقات من جديد!', 'text-red-400');
+                        } else {
+                            setMemoryStatus(`❌ خطأ (${memoryMistakes}/3) — حاول مرة أخرى`, 'text-amber-300');
+                        }
+
+                        renderMemoryBoard();
+                        memoryLocked = false;
+                    }, 550);
+                }
+            }
+        }
+
+        function shuffleUnmatchedCards() {
+            const unmatchedIndices = [];
+            const unmatchedPayload = [];
+
+            memoryCards.forEach((c, idx) => {
+                if (!c.matched) {
+                    unmatchedIndices.push(idx);
+                    unmatchedPayload.push({ icon: c.icon, name: c.name, flipped: false, matched: false });
+                }
+            });
+
+            const shuffled = shuffleArray(unmatchedPayload);
+            unmatchedIndices.forEach((boardIdx, i) => {
+                memoryCards[boardIdx] = shuffled[i];
+            });
+        }
+
+        function onMemoryStageCleared() {
+            stopMemoryTimer();
+            playRankUpSound();
+            const earned = memoryStage * 30;
+            addScore(earned);
+
+            const nextCount = getCardCountForStage(memoryStage + 1);
+            document.getElementById('memory-end-icon').textContent = '🏆';
+            document.getElementById('memory-end-title').textContent = `أنهيت المستوى ${memoryStage} بنجاح!`;
+            document.getElementById('memory-end-desc').textContent = `حصلت على +${earned} نقطة في وقت ${document.getElementById('memory-timer').textContent}. المرحلة القادمة ستحتوي على ${nextCount} بطاقات!`;
+            document.getElementById('memory-end-box').classList.remove('hidden');
+            setMemoryStatus('✅ تم كشف جميع البطاقات المتشابهة في المرحلة!', 'text-emerald-400');
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLogs();
+            if (loadCadet()) {
+                showDashboard();
+            }
+        });
+    </script>
+</body>
+</html>
